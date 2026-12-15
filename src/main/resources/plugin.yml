@@ -1,0 +1,25 @@
+name: LifestealWorld
+version: '${version}'
+main: com.k3n0su.lifestealworld.LifestealWorld
+author: K3N0SU
+description: Lifesteal hearts for Paper servers
+api-version: '1.21.11'
+
+commands:
+  hearts:
+    description: View your hearts, the leaderboard, or withdraw hearts as items
+    usage: /hearts [top|help|withdraw <amount>]
+    aliases: [heart]
+    permission: lifestealworld.hearts
+  lifestealworld:
+    description: Lifesteal World admin commands
+    usage: /lifestealworld <sethearts|addhearts|removehearts|giveheart|info|reload> [args]
+    permission: lifestealworld.admin
+
+permissions:
+  lifestealworld.hearts:
+    description: Use /hearts
+    default: true
+  lifestealworld.admin:
+    description: Use /lifestealworld admin commands
+    default: op
