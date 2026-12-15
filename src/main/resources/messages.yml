@@ -1,5 +1,9 @@
-
 prefix: "&c[Lifesteal] &r"
+
+general:
+  players-only: "&cOnly players can use this command"
+  invalid-number: "&cInvalid number: {input}"
+  usage: "&cUsage: {usage}"
 
 hearts:
   current: "&cYour hearts: &a{hearts}/{max}"
@@ -7,25 +11,30 @@ hearts:
   player-not-found: "&cPlayer not found: {player}"
 
 heart-item:
-  max-hearts: "&cYou are already at the maximum hearts"
+  max-hearts: "&cYou are already at the maximum of {max} hearts"
   consumed: "&aYou consumed a heart! Now at {hearts} hearts"
 
+item:
+  name: "&cHeart"
+  lore:
+    - "&7Right-click to gain one heart"
+
 crafting:
-  cannot-craft-over-10: "&cYou cannot craft heart items with 10 or more hearts"
-  heart-created: "&aYou crafted a heart item!"
-  crafted-heart-created: "&aYou crafted a crafted heart (non-usable)"
+  not-allowed: "&cYou can only craft hearts while you have fewer than {limit} hearts"
 
 death:
   victim-lost-heart: "&cYou lost 1 heart! Now at {hearts} hearts"
-  victim-at-min: "&cYou are at minimum hearts and cannot lose more"
-  killer-gained-heart: "&aYou gained 1 heart! Now at {hearts} hearts"
+  victim-at-min: "&cYou are at the minimum of {min} hearts and cannot lose more"
+  killer-gained-heart: "&aYou took a heart from {victim}! Now at {hearts} hearts"
   killer-at-max: "&aYou are at maximum hearts! A heart has been dropped"
+  killer-at-max-no-drop: "&aYou are at maximum hearts and cannot gain more"
 
 withdraw:
-  invalid-amount: "&cAmount must be greater than 0"
+  invalid-amount: "&cAmount must be a whole number greater than 0"
   not-enough-hearts: "&cYou only have {hearts} hearts but tried to withdraw {amount}"
   would-go-below-minimum: "&cYou cannot withdraw that much! Withdrawing would leave you at {remaining} hearts, but minimum is {min}"
   success: "&aWithdrew {amount} heart items! ({hearts} hearts remaining)"
+  inventory-full: "&eYour inventory was full, so some hearts were dropped at your feet"
 
 commands:
   help: |-
@@ -34,15 +43,14 @@ commands:
     &a/hearts top &7- Show heart leaderboard
     &a/hearts withdraw <amount> &7- Withdraw hearts as items
     &a/hearts help &7- Show this help message
-
   admin-help: |-
     &c=== Lifesteal World Admin Commands ===
     &a/lifestealworld sethearts <player> <amount> &7- Set a player's hearts
     &a/lifestealworld addhearts <player> <amount> &7- Add hearts to a player
     &a/lifestealworld removehearts <player> <amount> &7- Remove hearts from a player
-    &a/lifestealworld giveheart <player> <amount> &7- Give heart items to a player
-    &a/lifestealworld reload &7- Reload the plugin
+    &a/lifestealworld giveheart <player> [amount] &7- Give heart items to a player
     &a/lifestealworld info <player> &7- Show player heart info
+    &a/lifestealworld reload &7- Reload config.yml and messages.yml
 
 leaderboard:
   title: "&c=== Lifesteal Top 10 ==="
@@ -55,4 +63,6 @@ admin:
   hearts-removed: "&aRemoved {amount} hearts from {player} (now {hearts})"
   hearts-given: "&aGave {amount} heart items to {player}"
   plugin-reloaded: "&aPlugin reloaded successfully"
-  player-info: "&c=== {player} Info ===\n&aHearts: {hearts}/{max}\n&aTotal gained: {total-gained}"
+  online: "online now"
+  never: "unknown"
+  player-info: "&c=== {player} Info ===\n&7UUID: {uuid}\n&aHearts: {hearts}/{max}\n&7Last seen: {last-seen}"

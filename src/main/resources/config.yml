@@ -1,17 +1,15 @@
-
 hearts:
   starting-hearts: 10
   minimum-hearts: 5
   maximum-hearts: 20
 
+death:
+  natural-death-costs-heart: true
+  drop-heart-at-max: true
+
+crafting:
+  enabled: true
+  max-hearts-to-craft: 10
+
 data:
   autosave-seconds: 60
-
-database:
-  type: "file"
-  location: "plugins/LifestealWorld/players.yml"
-
-features:
-  prevent-crafting-over-10-hearts: true
-  drop-hearts-at-max: true
-  validate-on-startup: true

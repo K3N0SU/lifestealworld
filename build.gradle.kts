@@ -48,7 +48,7 @@ tasks.jar {
     archiveBaseName = "LifestealWorld"
 }
 
-val dist by tasks.registering(Copy::class) {
+val dist = tasks.register<Copy>("dist") {
     from(tasks.jar)
     into(layout.projectDirectory.dir("dist"))
 }

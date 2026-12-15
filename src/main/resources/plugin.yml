@@ -14,11 +14,21 @@ commands:
   lifestealworld:
     description: Lifesteal World admin commands
     usage: /lifestealworld <sethearts|addhearts|removehearts|giveheart|info|reload> [args]
+    aliases: [lsw]
     permission: lifestealworld.admin
 
 permissions:
   lifestealworld.hearts:
-    description: Use /hearts
+    description: Use /hearts, /hearts top and /hearts help
+    default: true
+  lifestealworld.withdraw:
+    description: Withdraw hearts as items with /hearts withdraw
+    default: true
+  lifestealworld.redeem:
+    description: Right-click a heart item to gain a heart
+    default: true
+  lifestealworld.craft:
+    description: Craft heart items
     default: true
   lifestealworld.admin:
     description: Use /lifestealworld admin commands

@@ -1,64 +1,97 @@
 package com.k3n0su.lifestealworld;
 
-import com.k3n0su.lifestealworld.managers.*;
-import com.k3n0su.lifestealworld.commands.CommandManager;
-import com.k3n0su.lifestealworld.listeners.*;
+import com.k3n0su.lifestealworld.command.AdminCommand;
+import com.k3n0su.lifestealworld.command.HeartsCommand;
+import com.k3n0su.lifestealworld.config.Messages;
+import com.k3n0su.lifestealworld.config.PluginSettings;
+import com.k3n0su.lifestealworld.data.DataManager;
+import com.k3n0su.lifestealworld.data.PlayerDataStore;
+import com.k3n0su.lifestealworld.heart.HeartService;
+import com.k3n0su.lifestealworld.item.HeartItems;
+import com.k3n0su.lifestealworld.item.HeartRecipe;
+import com.k3n0su.lifestealworld.listener.HeartItemListener;
+import com.k3n0su.lifestealworld.listener.PlayerConnectionListener;
+import com.k3n0su.lifestealworld.listener.PlayerDeathListener;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.command.TabExecutor;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public class LifestealWorld extends JavaPlugin {
-    private DataManager dataManager;
-    private HeartManager heartManager;
-    private ItemManager itemManager;
-    private RecipeManager recipeManager;
-    private CommandManager commandManager;
+public final class LifestealWorld extends JavaPlugin {
+
+    private Messages messages;
+    private DataManager data;
+    private HeartService hearts;
+    private HeartRecipe recipe;
 
     @Override
     public void onEnable() {
-        getLogger().info("=== Lifesteal World Initializing ===");
-
         saveDefaultConfig();
+        PluginSettings settings = loadSettings();
 
-        dataManager = new DataManager(this);
-        dataManager.validateData();
-        dataManager.startAutosave(getConfig().getLong("data.autosave-seconds", 60));
+        messages = new Messages(this);
+        messages.load();
 
-        heartManager = new HeartManager(dataManager);
-        itemManager = new ItemManager(this);
-        recipeManager = new RecipeManager(this, itemManager);
-        commandManager = new CommandManager(this, heartManager, itemManager, dataManager);
+        data = new DataManager(this, new PlayerDataStore(getDataFolder().toPath().resolve("players.yml")));
+        data.load(settings.rules());
+        data.saveIfDirty();
 
-        registerListeners();
+        hearts = new HeartService(data, settings);
+        HeartItems items = new HeartItems(this, messages);
+        recipe = new HeartRecipe(this, items);
+        recipe.register();
 
-        getLogger().info("=== Lifesteal World Enabled ===");
+        PluginManager plugins = getServer().getPluginManager();
+        plugins.registerEvents(new PlayerConnectionListener(this, hearts, data), this);
+        plugins.registerEvents(new PlayerDeathListener(hearts, items, messages), this);
+        plugins.registerEvents(new HeartItemListener(hearts, items, recipe, messages), this);
+
+        register("hearts", new HeartsCommand(hearts, data, items, messages));
+        register("lifestealworld", new AdminCommand(hearts, data, items, messages, this::reload));
+
+        for (Player player : getServer().getOnlinePlayers()) {
+            hearts.track(player);
+            hearts.applyState(player);
+        }
+        data.startAutosave(settings.autosaveSeconds());
     }
 
     @Override
     public void onDisable() {
-        if (dataManager != null) {
-            dataManager.stopAutosave();
-            dataManager.save();
+        if (recipe != null) {
+            recipe.unregister();
         }
-        getLogger().info("=== Lifesteal World Disabled ===");
+        if (data != null) {
+            data.stopAutosave();
+            if (hearts != null) {
+                for (Player player : getServer().getOnlinePlayers()) {
+                    hearts.track(player);
+                }
+            }
+            data.save();
+        }
     }
 
-    private void registerListeners() {
-        getServer().getPluginManager().registerEvents(new PlayerJoinListener(heartManager, dataManager), this);
-        getServer().getPluginManager().registerEvents(new PlayerDeathListener(heartManager, itemManager, this), this);
-        getServer().getPluginManager().registerEvents(new PlayerRespawnListener(heartManager), this);
-        getServer().getPluginManager().registerEvents(new PlayerQuitListener(dataManager), this);
-        getServer().getPluginManager().registerEvents(new CraftingListener(heartManager, itemManager, this), this);
-        getServer().getPluginManager().registerEvents(new InteractListener(heartManager, itemManager, this), this);
+    public void reload() {
+        reloadConfig();
+        PluginSettings settings = loadSettings();
+        messages.load();
+        hearts.reload(settings);
+        data.startAutosave(settings.autosaveSeconds());
+        data.saveAsync();
     }
 
-    public DataManager getDataManager() {
-        return dataManager;
+    private PluginSettings loadSettings() {
+        return PluginSettings.from(getConfig(), message -> getLogger().warning(message));
     }
 
-    public HeartManager getHeartManager() {
-        return heartManager;
-    }
-
-    public ItemManager getItemManager() {
-        return itemManager;
+    private void register(String name, TabExecutor executor) {
+        PluginCommand command = getCommand(name);
+        if (command == null) {
+            throw new IllegalStateException("Command " + name + " is missing from plugin.yml");
+        }
+        command.setExecutor(executor);
+        command.setTabCompleter(executor);
     }
 }
